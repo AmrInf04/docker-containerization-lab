@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MODÉLISATION de la base de données "biblio".
+  Ce fichier est la source unique de la structure :
+    - le backend en déduit les schémas Mongoose (src/xml/modelLoader.js)
+    - le même fichier sert à valider les données reçues par l'API
+  Types possibles : string | number | boolean | date
+  Attributs : required, unique, integer, min, max, minLength, maxLength
+  (max="currentYear" = année en cours)
+-->
+<database name="biblio">
+
+  <collection name="Author">
+    <field name="name"     type="string" required="true" minLength="2" maxLength="100"/>
+    <field name="yearBorn" type="number" required="true" integer="true" min="0" max="currentYear"/>
+  </collection>
+
+</database>

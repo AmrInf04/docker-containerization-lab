@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db        # les données survivent à l'arrêt des conteneurs
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./p06-biblio
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      MONGO_URI: mongodb://mongo:27017/biblio   # "mongo" = nom du service ci-dessus
+      JWT_SECRET: ${JWT_SECRET:?Définir JWT_SECRET dans le fichier .env}
+      JWT_EXPIRES_IN: 1h
+    ports:
+      - "3000:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy   # attend que MongoDB soit prêt
+    # crée la base depuis le XML (sans effet si elle contient déjà des données), puis lance l'API
+    command: sh -c "node scripts/db-init.js && exec node index.js"
+
+  front:
+    build:
+      context: ./biblio-front
+      args:
+        VITE_API_URL: http://localhost:3000/biblio/api   # appelée depuis le navigateur
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:
